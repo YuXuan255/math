@@ -1,0 +1,355 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\UDPN}{\textsc{udpn}}
+\newcommand{\dsp}{\operatorname{dsupp}}
+\newcommand{\assig}{\mathrel{\longrightarrow}}
+\title{Undecidability of Exact Reachability in Unordered Data Petri Nets}
+% Replace this placeholder after confirming contributors and their consent.
+\author{Yuxuan Du}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that exact reachability in unordered data Petri nets is
+undecidable. The result holds for a zero target and transition templates
+whose entries belong to \(\{-1,0,1\}\) and whose data support has size at
+most two. With support size at most one, reachability reduces to ordinary
+vector addition system reachability and is decidable. The reduction uses
+a three-place construction that forces a successful run to use a new
+data value at each simulated step, even though transitions cannot test
+global freshness. At the last repeated value, exact emptiness would
+require more transfers than the available history tokens can certify.
+Freshness on runs reaching the target makes it possible to simulate a
+two-counter machine.
+\end{abstract}
+
+\section{Introduction}
+Unordered data Petri nets extend ordinary Petri nets by attaching data
+values to tokens. A transition can compare values occurring in one step
+for equality or inequality, but cannot order them or test whether a
+value has appeared earlier in a run. Exact reachability in this model
+was listed as open in the work on coverability trees by Hofman
+et al.~\cite{Hofman16}. More recent work established decidability of
+bi-reachability~\cite{KaminskiLasota24} and of integer
+reachability~\cite{GuttenbergKaminskiLasota26}. These results concern,
+respectively, mutual reachability and a relaxation that allows negative
+markings. They do not decide ordinary one-way reachability over
+nonnegative markings.
+
+We reduce two-counter machine halting to exact reachability. The
+construction guesses a data value \(y\) distinct from the current
+value \(x\), without checking whether \(y\) has occurred before. An
+auxiliary counter of transfer obligations and a ledger of previously
+used names rule out repeated values \emph{on any run reaching the
+target}. When the reduction uses this property to move a simulated
+counter from \(x\) to \(y\), any tokens left at \(x\) cannot be deleted
+later. This is what makes an unchecked zero-branch guess sound.
+
+\section{Model and statement}
+Let \(D\) be a countably infinite set and \(P\) a finite set of places.
+A marking is a finitely supported map \(M:D\times P\to\NN\), where
+\(0\in\NN\). Write \(Q(x)\) for the unit vector at coordinate \((x,Q)\).
+For a finitely supported vector \(v:D\times P\to\ZZ\) write
+\[
+\dsp(v)=\{x\in D:\ v(x,Q)\ne 0\text{ for some } Q\in P\}.
+\]
+Following the vector definition in \cite[Definition~2.1]{Hofman16},
+an unordered data Petri net is a finite collection of such integer
+vectors, called templates. A template \(v\) can fire at \(M\) with any
+permutation \(\pi\) of \(D\) such that \(M+\pi v\) is nonnegative; the
+result is \(M+\pi v\). Here \((\pi v)(x,Q)=v(\pi^{-1}(x),Q)\).
+Exact reachability asks whether a given marking \(M_{\mathrm{in}}\)
+can reach a given marking \(M_{\mathrm{out}}\).
+
+Distinct names in the support of a template must be instantiated by
+distinct values. Any injection on this finite set extends to a
+permutation of \(D\). Thus a finite list of local equality types
+can be expressed by finitely many templates, without distinguished
+data constants. We use this fact below only for one- and two-name
+templates, after eliminating a three-name action.
+
+\begin{theorem}\label{thm:main}
+Exact reachability in unordered data Petri nets is undecidable, even
+when the target is the zero marking and every template \(v\) satisfies
+\[
+|\dsp(v)|\le 2,
+\qquad
+v(x,Q)\in\{-1,0,1\}\quad(x\in D,\ Q\in P).
+\]
+If instead every template has data support of size at most one, exact
+reachability is decidable.
+\end{theorem}
+
+\section{A certificate for globally distinct names}\label{sec:fresh}
+Use three places \(Y,R_0,R_1\), initially empty. The construction is
+described first with finite control that can carry one or two names.
+There are \(n\) ordinary rounds followed by one terminal round. The
+current names are \(x_0,\ldots,x_n\), one for each round. The control
+starts with parity \(p=0\) and flips \(p\) after each ordinary round.
+Within a round the parity and the stored names are fixed.
+
+In an ordinary round with current name \(x\), choose a name \(y\ne x\).
+Repeat the following action any finite number of times, each time
+choosing \(z\ne x\):
+\begin{equation}\label{eq:transfer}
+Y(x)+R_p(z) \assig Y(y)+R_{1-p}(z).
+\end{equation}
+Then commit by adding \(Y(y)+R_{1-p}(x)\), changing the current
+name to \(y\), and flipping \(p\). In a terminal round at \(x\), repeat
+\begin{equation}\label{eq:terminal}
+Y(x)+R_p(z) \assig R_{1-p}(z),\qquad z\ne x.
+\end{equation}
+Afterwards, remove history tokens from \(R_0,R_1\) individually. There
+are no further actions on \(Y\). A loop can be exited at any time; an
+exit does not test emptiness. The actions just described are the only
+actions on these three places.
+
+\begin{lemma}\label{lem:fresh}
+If such an execution finishes with \(Y\) empty, the current names
+\(x_0,\ldots,x_n\) are pairwise distinct. In addition, each round
+processes every \(Y\)-token present at its start. Conversely, any
+pairwise distinct sequence \(x_0,\ldots,x_n\) can be realized by
+an execution ending with all three places empty.
+\end{lemma}
+
+\begin{proof}
+At the start of round \(i\), for \(0\le i\le n\), there are exactly
+\(i\) tokens in \(Y\), with names drawn from
+\(\{x_0,\ldots,x_i\}\). The multiset of history names across
+\(R_0,R_1\) is exactly \([x_0,\ldots,x_{i-1}]\). Each ordinary
+transfer preserves the total number of \(Y\)-tokens and the multiset
+of history names; each commit adds one \(Y\)-token and records the
+name of the completed round. These counts hold even if earlier loops
+were exited before all transfers were done.
+
+Suppose a name repeats, and choose the largest index \(i\) for which
+\(x_i\) occurred at a smaller index. No name in
+\(\{x_0,\ldots,x_i\}\) can be current after round \(i\).
+A \(Y\)-token present at the start of that round can therefore never
+be removed in a later round unless it is first processed in round
+\(i\): later actions consume \(Y\)-tokens only at their current
+names. Emptiness of \(Y\) at the end thus requires at least \(i\)
+transfers in round \(i\). But at least one of the \(i\) history tokens
+has name \(x_i\), so it cannot be used in that round. Each of the
+others can be used at most once, since the parity is fixed and its
+use moves it to the opposite place. There are at most \(i-1\)
+transfers, a contradiction. This also applies if round \(i\) is
+terminal.
+
+Once the names are pairwise distinct, a \(Y\)-token not processed
+during its round cannot be processed at any later current name.
+For the converse, maintain that all \(Y\)-tokens are at the current
+name at the start of a round and all history tokens are in \(R_p\).
+None of the history tokens has the current name. Use each of them
+once, then commit or, in the terminal round, clear the two history
+places. This establishes the desired execution, including the case
+\(n=0\).
+\end{proof}
+
+\section{Simulation of a two-counter machine}\label{sec:simulation}
+We use the halting problem for the precise instruction model in
+\cite[Definition~2, Problem~5, Theorem~6]{Dudenhefner22}.
+An increment instruction increases one counter and advances to the
+next instruction. A conditional decrement on counter \(j\) jumps
+to the specified instruction and decrements if the counter is
+positive; otherwise it advances without changing the counter.
+An instruction index outside the program is halting. The program and
+initial configuration are input to the reduction.
+
+Add two places \(C_0,C_1\) to the three places of
+Section~\ref{sec:fresh}. Initially all counter tokens carry a fixed
+name \(x_0\) and their multiplicities are the two input counter
+values. The finite control tracks the instruction index, the phase,
+and the parity. It stores \(x\) at the start of a round and \(x,y\)
+after guessing \(y\ne x\).
+
+For an increment of counter \(j\), first add one token \(C_j(y)\).
+For a conditional decrement, guess either the positive branch, which
+first consumes one token \(C_j(x)\), or the zero branch, which does
+not change the marking. The control records the corresponding
+successor. Before executing the history loop
+\eqref{eq:transfer}, allow arbitrarily many moves \(C_k(x)\assig
+C_k(y)\) for each allowed \(k\). Both places are allowed for an
+increment or a positive branch; only the other counter is allowed for
+a zero branch. The history loop and commit then proceed with the same
+pair \(x,y\) and parity. All commits go to the recorded successor.
+A round cannot skip its commit.
+
+Only a halting instruction index permits entering the terminal
+round. At its current name \(x\), first allow deletion of \(C_0(x)\)
+and \(C_1(x)\) tokens. No counter token with another name can be
+deleted. Next execute \eqref{eq:terminal}, then allow individual
+deletion of history tokens. There are no counter or \(Y\) actions
+after this phase. The exit from this phase removes the final control
+token without testing the data places. The required target is
+\emph{exactly} zero, including the control places.
+
+\begin{lemma}\label{lem:counter}
+There is an execution of the controlled construction to the zero target
+if and only if the two-counter machine halts on the input configuration.
+\end{lemma}
+\begin{proof}
+Consider an execution to zero. Its projection on \(Y,R_0,R_1\)
+satisfies Lemma~\ref{lem:fresh}; in particular, the round names are
+pairwise distinct. If a counter token with the current name of an
+ordinary round remains at the end of that round, it survives every
+later action, including terminal counter deletion. This contradicts
+the zero target. Therefore all residual counter tokens at the current
+name are transported in every ordinary round. The positive branch
+must have had a token to consume. The zero branch, which leaves
+the tested place untransported, is possible on a successful run only
+when that counter is actually zero. The destination name has never
+been current, and no earlier round could have written counter tokens
+with that name: all destinations of earlier rounds became their
+immediate successor names. Thus the counts at the new name are exactly
+the machine's successor counts. Induction on the rounds proves that
+the successful execution follows a halting machine computation.
+
+Conversely, take a halting computation and choose a distinct name for
+each ordinary round and its terminal successor. Perform the branch
+actions dictated by the computation, transport all residual counter
+tokens, and follow the successful history execution from
+Lemma~\ref{lem:fresh}. At the terminal round all counter tokens are
+at the current name and may be deleted. The exit reaches zero.
+\end{proof}
+
+\section{Compilation with two names per template}\label{sec:compile}
+We implement the finite control in the net itself. For each control
+location \(q\) use its own control place \(A_q\), and, if it stores two
+names, a second control place \(B_q\). A one-name control
+configuration is encoded by \(A_q(x)\); a two-name one by
+\(A_q(x)+B_q(y)\) with \(x\ne y\).
+Duplicate each location with an extra bit and require every
+complete control edge to flip that bit. This bit is independent of the
+history parity. In particular, even a logical self-loop changes the
+control places. This prevents the negative and positive control
+coordinates of an edge from cancelling in a net-effect template.
+
+For an edge with source control multiset \(C\), target control
+multiset \(C'\), and data update \(u\), use the vector
+\(-C+C'+u\). The names shared across these expressions are the same
+names in a template. For example, the commit from \(q\) to \(q'\)
+in an ordinary round is
+\[
+-A_q(x)-B_q(y)+A_{q'}(y)+Y(y)+R_{1-p}(x),\qquad x\ne y.
+\]
+The initial guess is a separate edge from a one-name to a two-name
+location. Counter transfers use just the names in the appropriate
+control state. At terminal history deletion the deleted name may
+or may not match the one stored in the control; include one
+template for each equality type. The terminal transfer
+\eqref{eq:terminal} uses the current name and a distinct history
+name. All these templates use at most two names.
+
+The only three-name action is \eqref{eq:transfer}. For each copy of
+its control edge \(q\to q'\), take three fresh control places
+\(I,J,K\) and replace the edge by
+\begin{align*}
+ &-A_q(x)-B_q(y)-Y(x)+I(x)+J(y)+Y(y),
+ &&x\ne y,\\
+ &-I(x)-R_p(z)+K(x)+R_{1-p}(z),
+ &&x\ne z,\\
+ &-K(x)-J(y)+A_{q'}(x)+B_{q'}(y),
+ &&x\ne y .
+\end{align*}
+The first step fixes both stored names and performs the \(Y\)-move.
+The second step uses a history name distinct from \(x\). It leaves
+\(J(y)\) unchanged, so \(z=y\) is allowed exactly as in the
+original rule. The third step restores the normal two-name control.
+At either intermediate stage the only enabled control edge is the
+corresponding next step, if its data requirements are met.
+The history requirement of the second step is unaffected by the first.
+A path completing all three steps has exactly the effect of
+\eqref{eq:transfer}; a path stuck midway cannot reach zero because
+it still contains its intermediate control tokens.
+All negative and positive terms within each template are on
+different coordinates, and each coordinate is changed by at most one.
+
+Initialize the control with the single token for the initial
+location and its name. Every edge requires the full normal or
+intermediate control multiset it purports to consume. Induction
+therefore gives exactly one valid control multiset at every stage
+until exit. The exit requires the final one-name control token;
+it consumes it without producing any token. After exit no template
+can fire. Thus every path to zero in the net corresponds to an
+execution of the controlled construction to zero. Conversely, each
+controlled execution to zero compiles to a path to zero by expanding
+each use of \eqref{eq:transfer} into the three displayed steps.
+The compiled templates have coefficients in \(\{-1,0,1\}\) and
+data support of size at most two. Together with
+Lemma~\ref{lem:counter} and the cited halting theorem, this proves
+the undecidability assertion of Theorem~\ref{thm:main}.
+
+\section{The one-name case}
+If each template has data support of size at most one, every
+nonzero firing changes only the vector of place counts at a single
+name. Its legality depends only on that vector. At each name the
+available local updates are the same finite list of integer vectors,
+obtained by forgetting the name in each nonzero template. Ignore
+zero templates. For each name in the finite union of the supports of
+the input and target markings, solve the ordinary VAS reachability
+instance for the corresponding local vectors~\cite{Leroux10}.
+A global path projects to such a path at every name. Conversely, the
+finitely many computed local paths may be performed one at a time,
+never changing other names. This proves the decidable side of
+Theorem~\ref{thm:main}.
+
+\section{Scope of the reduction}
+The reduction uses no primitive for generation of genuinely fresh
+names. The selected destination can be an old name, but successful
+paths are forced not to use it. This distinguishes the construction
+from the fresh-name nets studied in \cite{RosaFrutos11}. Moreover,
+the argument does not transfer to integer semantics: a negative
+intermediate coordinate would invalidate the bound on how many
+history tokens a round can use. Requiring a cover rather than exact
+equality also loses the argument, since an abandoned token would no
+longer block acceptance. Finally, the exit consumes the only
+control token and leaves no enabled transition. The construction
+therefore imposes no return path from the zero target.
+
+\begin{thebibliography}{9}
+\bibitem{Hofman16}
+Piotr Hofman, S{\l}awomir Lasota, Ranko Lazi\'c, J\'er\^ome Leroux,
+Sylvain Schmitz, and Patrick Totzke.
+Coverability Trees for Petri Nets with Unordered Data.
+In \emph{FoSSaCS 2016}, LNCS 9634, pp.~445--461, 2016.
+\href{https://www.pure.ed.ac.uk/ws/files/25276591/HLLLST2016.pdf}{Author manuscript}.
+
+\bibitem{KaminskiLasota24}
+{\L}ukasz Kami\'nski and S{\l}awomir Lasota.
+Bi-Reachability in Petri Nets with Data.
+In \emph{CONCUR 2024}, LIPIcs 311, 31:1--31:20, 2024.
+\href{https://doi.org/10.4230/LIPIcs.CONCUR.2024.31}{doi:10.4230/LIPIcs.CONCUR.2024.31}.
+
+\bibitem{GuttenbergKaminskiLasota26}
+Roland Guttenberg, {\L}ukasz Kami\'nski, and S{\l}awomir Lasota.
+Integer Reachability in Data VASS.
+\href{https://arxiv.org/abs/2610.23725}{arXiv:2610.23725}, 2026.
+
+\bibitem{Dudenhefner22}
+Andrej Dudenhefner.
+Certified Decision Procedures for Two-Counter Machines.
+In \emph{FSCD 2022}, LIPIcs 228, 16:1--16:18, 2022.
+\href{https://doi.org/10.4230/LIPIcs.FSCD.2022.16}{doi:10.4230/LIPIcs.FSCD.2022.16}.
+
+\bibitem{Leroux10}
+J\'er\^ome Leroux.
+The General Vector Addition System Reachability Problem by
+Presburger Inductive Invariants.
+\href{https://arxiv.org/abs/1009.1076}{arXiv:1009.1076}, 2010.
+
+\bibitem{RosaFrutos11}
+Fernando Rosa-Velardo and David de Frutos-Escrig.
+Decidability and Complexity of Petri Nets with Unordered Data.
+\emph{Theoretical Computer Science}, 412(34):4439--4451, 2011.
+\href{https://www.sciencedirect.com/science/article/pii/S0304397511003896}{Journal article}.
+\end{thebibliography}
+\end{document}
