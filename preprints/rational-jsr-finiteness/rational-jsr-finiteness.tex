@@ -1,0 +1,977 @@
+% Standalone pdfLaTeX source. Compile twice, or until references settle.
+% No external data, bibliography file, figures or program are needed.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[a4paper,margin=29mm,top=25mm,bottom=27mm]{geometry}
+\usepackage{microtype}
+\providecommand{\DoNotLoadEpstopdf}{}% This paper has no external graphics.
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{13506A}
+\usepackage[unicode,colorlinks,allcolors=ink,bookmarksnumbered]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdfauthor={Yuxuan Du},
+  pdftitle={A candidate counterexample to the finiteness conjecture for rational matrices},
+  pdfsubject={Joint spectral radius},
+  pdfkeywords={finiteness property, joint spectral radius, rational matrices, matrix products}}
+\pagestyle{plain}
+\setlength{\belowcaptionskip}{4pt}
+\setlength{\emergencystretch}{1em}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\DD}{\mathcal{D}}
+\newcommand{\II}{\mathcal{I}}
+\newcommand{\HH}{\widehat{\rho}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sg}{\{+1,-1\}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\zm}[1]{[z^{#1}]}
+\newcommand{\bstr}[1]{\text{\texttt{#1}}}
+\newcommand{\Fsum}{\sum_{k}\sum_{\xi\in Z_k}}
+\newcommand{\hrefdoi}[2]{\href{https://doi.org/#1}{#2}}
+
+\title{A candidate counterexample to\\the finiteness conjecture for rational matrices}
+\author{Yuxuan Du}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We propose a pair of strictly positive rational matrices with joint spectral
+radius one for which every nonempty finite product has spectral radius
+strictly less than one. The construction starts from an identity that
+halves the length of certain binary words while squaring a complex
+parameter. A tensor product indexed by roots of unity preserves this identity and
+isolates terms of degrees four, six and eight that count local defects.
+For arbitrary words we bound the error in the expansion by the number
+of cuts needed to obtain foldable pieces, rather than by the length of
+the word. This gives a strict bound by induction, while iterated folding
+gives a sequence of products whose spectral radii tend to one. Symmetric
+squares and a simultaneous change of basis over a cyclotomic field yield
+a rational pair of order \(3^{33180}\). The finite coefficient checks
+are specified in full.
+\end{abstract}
+
+\section{The rational finiteness problem}\label{sec:intro}
+
+Write \(\rho(B)\) for the spectral radius of a square matrix \(B\).
+For a pair \(\mathcal A=\{A_+,A_-\}\) of the same order and a nonempty
+word \(u=u_0\cdots u_{L-1}\) on \(\sg\), let
+\(A_u=A_{u_0}\cdots A_{u_{L-1}}\). The joint spectral radius
+\cite{RS} is
+\[
+  \HH(\mathcal A)=
+  \lim_{L\to\infty}\max_{|u|=L}\|A_u\|^{1/L}.
+\]
+The limit exists by submultiplicativity and is independent of the
+choice of operator norm. The \emph{finiteness property} asks that
+\(\HH(\mathcal A)=\rho(A_u)^{1/|u|}\) for at least one such \(u\).
+The same definitions apply to any finite alphabet.
+
+Lagarias and Wang \cite{LW} conjectured this property for every finite
+set of real matrices. Bousch and Mairesse \cite{BM} disproved the real
+conjecture. Hare, Morris, Sidorov and Theys \cite{HMST} gave an explicit
+real counterexample and distinguished the rational question in
+Section~9, Question~3 of their preprint. Jungers and Blondel \cite{JB}
+proved that universal finiteness for nonnegative rational matrices is
+equivalent to universal finiteness for pairs of binary matrices. Here a
+binary matrix has entries in \(\{0,1\}\).
+
+\begin{theorem}\label{thm:main}
+There are two matrices \(A_+,A_-\) of order \(3^{33180}\), all of whose
+entries are strictly positive rational numbers, such that
+\begin{equation}\label{eq:main}
+  \HH(\{A_+,A_-\})=1,\qquad
+  \rho(A_u)<1\quad\text{for every nonempty finite word }u .
+\end{equation}
+In fact there are words \(u_m\) of lengths \(2^{m+1}\) for which
+\(\rho(A_{u_m})\to1\).
+\end{theorem}
+
+\begin{corollary}\label{cor:binary}
+Some pair of binary matrices fails to have the finiteness property.
+\end{corollary}
+\begin{proof}
+Apply the equivalence of Jungers and Blondel
+\cite[Theorem~1 in the preprint]{JB} to Theorem~\ref{thm:main}.
+\end{proof}
+
+The normalization in \eqref{eq:main} is part of the construction:
+dividing a rational pair by its joint spectral radius need not preserve
+rationality. In particular, at the threshold one, the absence of a
+finite product with spectral radius at least one does not imply strict
+stability. This conclusion does not settle whether strict stability
+\(\HH<1\) is decidable for rational input.
+
+\paragraph{Plan of the proof.}
+We first construct a real-valued function \(F(s,u)\) of a small positive
+parameter and a cyclic word. It is a positive multiple of the logarithm
+of the spectral radius of a tensor product. For an operation \(\DD\)
+that doubles the length of an even word we obtain the exact relation
+\[
+   F(s,\DD(v))=F(s^2,v).
+\]
+A bound \(F(s,u)<0\) for every nonempty word would then be sharp, since
+one could iterate the relation on a fixed seed and let the parameter
+tend to zero. The difficulty is that words very close to a foldable
+word may be arbitrarily long. A Taylor remainder of order
+\(O(|u|s^9)\) cannot exclude a word with only one defective region.
+Sections~\ref{sec:local}--\ref{sec:cuts} replace the length in this
+bound by a count of local defects. Section~\ref{sec:strict} then proves
+strict negativity by induction. Section~\ref{sec:descent} realizes the
+result over \(\Q\) without taking an entrywise real part or introducing
+extra spectra. All products are unrestricted.
+
+\section{An exact folding identity}\label{sec:fold}
+
+Let \(k\in\{\tfrac12,1,\tfrac32\}\) and put
+\[
+ b=1-k,\qquad c=b(1-2k)\in\{0,1\},\qquad X=1+cz^2.
+\]
+For \(|z|\le 10^{-2}\) define
+\begin{equation}\label{eq:factor}
+ P=\frac{X+\sqrt{X^2-4b^2z^2}}{2},\qquad
+ p=\sqrt P,\qquad q=\frac{bz}{p},\qquad a^2=kz .
+\end{equation}
+The first two square roots take the value one at zero. Indeed
+\(\lvert X^2-4b^2z^2-1\rvert<0.000301\), so the branches exist in
+a neighborhood of the closed disk and \(|P-1|<0.001\). Either choice
+of \(a\) at a fixed \(z\) is allowed; changing its sign simultaneously
+conjugates both matrices below by \(\diag(1,-1)\).
+
+Suppressing the subscript \(k\) when possible, set
+\[
+ B=\diag(p,q),\qquad J=\begin{pmatrix}0&-1\\1&0\end{pmatrix},
+ \qquad M_\sigma(z)=B+\sigma aJ,\qquad \sigma\in\sg .
+\]
+The identities
+\begin{equation}\label{eq:invariants}
+ p^2+q^2=X,\qquad pq=bz,\qquad
+ \det M_\sigma=z,\qquad M_-=M_+^\top
+\end{equation}
+follow from \(P^2-XP+b^2z^2=0\). All transposes in this paper are
+ordinary transposes, not conjugate transposes.
+
+\begin{lemma}[Folding]\label{lem:fold}
+For fixed \(k\) and \(0<|z|\le 10^{-2}\), there is a single invertible
+complex matrix \(C\) such that, for every \(\delta,e\in\sg\),
+\begin{equation}\label{eq:fold}
+ C^{-1} M_+(z)M_\delta(z)M_-(z)M_e(z) C
+       = M_\delta(z^2)M_e(z^2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write primes for evaluation at \(z^2\), and set \(D=M_+BM_+^\top\).
+Since \(UJU^\top=(\det U)J\) for every two-by-two matrix \(U\),
+\[
+   M_+M_\delta M_-=D+\delta azJ .
+\]
+Using \eqref{eq:invariants}, we find
+\begin{align*}
+  \tr(DB)&=p^4+q^4+2kzpq
+   =X^2-2b(1-2k)z^2=1+cz^4,\\
+  \det(DB)&=b^2z^4 .
+\end{align*}
+The trace calculation uses \(c^2=c\). Thus \(DB\) has eigenvalues
+\(p'^2\) and \(q'^2\), which are distinct by the bounds on \(P\).
+
+Suppose first that \(b\ne0\). The matrix \(DB\) is self-adjoint for
+the nondegenerate symmetric bilinear form with matrix \(B\), since
+\((DB)^\top B=B(DB)\). Its two eigenvectors are \(B\)-orthogonal.
+Neither is isotropic: otherwise it would be orthogonal to a basis.
+Rescale these vectors, in the stated eigenvalue order, to have
+\(B\)-squares \(p'\) and \(q'\), and take them as the columns of \(C\).
+Then
+\[
+ C^\top B C=B',\qquad C^{-1}(DB)C=B'^2 .
+\]
+Multiplying the second equality on the right by \(B'^{-1}\) gives
+\(C^{-1}DC^{-\top}=B'\). The determinant of the first gives
+\((\det C)^2=z\). Change the sign of one column if necessary to have
+\(\det C=a'/a\).
+
+If \(b=0\), then \(p=1,\ q=0\). In this case
+\[
+ C=\begin{pmatrix}1&0\\a&a'/a\end{pmatrix}
+ \quad\text{satisfies}\quad C^\top BC=B',\quad
+ C^{-1}DC^{-\top}=B',\quad \det C=a'/a
+\]
+directly. In either case insert \(C^{-\top}C^\top\) between the two
+factors \(D+\delta azJ\) and \(B+eaJ\). The factors after congruence
+are \(B'+\delta(az/\det C)J\) and \(B'+e(a\det C)J\), respectively.
+Both scalar coefficients without their signs equal \(a'\), proving
+\eqref{eq:fold}.
+\end{proof}
+
+For an even word \(v=\delta_1e_1\cdots\delta_re_r\) define
+\begin{equation}\label{eq:D}
+ \DD(v)=(+\,\delta_1\,-\,e_1)\cdots(+\,\delta_r\,-\,e_r).
+\end{equation}
+The same \(C\) works in every block, so \(M_{\DD(v)}(z)\) is similar
+to \(M_v(z^2)\). Cyclic shifts preserve spectral radius. In what
+follows a cyclic word is a finite word read periodically, with an
+arbitrary choice of starting position.
+
+\section{Filtering with roots of unity}\label{sec:filter}
+
+The filter has two requirements. It must assign signs to Taylor
+coefficients without placing negative multiplicities in a tensor
+product, and it must be invariant under squaring so that folding
+survives. The following choice meets both requirements.
+
+Put \(H=105\), \((w_{1/2},w_1,w_{3/2})=(4,-5,2)\). Let \(\mu_m\)
+denote the multiset of all \(m\)-th roots of unity, each occurring
+once. Start, for each \(k\), with the formal signed multiset
+\begin{equation}\label{eq:filter}
+ H w_k\mu_1-\frac{2H w_k}{3}\mu_3
+         -\frac{H w_k}{5}\mu_5-\frac{H w_k}{7}\mu_7 .
+\end{equation}
+In each summand separately, without cancellation, replace every copy
+of \(-\{\xi\}\) by the ten elements
+\(\{\xi\eta:\eta\in\mu_{11},\ \eta\ne1\}\). Write \(Z_k\) for the
+resulting ordinary multiset. For example, when \(k=\tfrac12\), the
+first summand gives \(420\) copies of \(1\); the three remaining
+summands respectively give \(8400,4200,4200\) roots. Altogether
+\[
+  (|Z_{1/2}|,|Z_1|,|Z_{3/2}|)=(17220,7350,8610),
+  \qquad \sum_k |Z_k|=33180 .
+\]
+Each \(Z_k\) is permuted by squaring and by every automorphism of
+\(\Q(\zeta_{1155})/\Q\), where \(\zeta_{1155}\) is a primitive
+\(1155\)-th root and \(1155=3\cdot5\cdot7\cdot11\).
+Indeed every set of roots used here has odd order, and an automorphism
+raises roots to a power coprime to \(1155\).
+
+For \(1\le j\le8\), the replacement has the same \(j\)-th power sum
+as the negative copy, since
+\(\sum_{\eta\in\mu_{11}\setminus\{1\}}\eta^j=-1\). Applying
+\(\sum_{\xi\in\mu_m}\xi^j=m\ind_{\{m\mid j\}}\) to
+\eqref{eq:filter} gives
+\begin{equation}\label{eq:moments}
+ \frac1H\sum_{\xi\in Z_k}\xi^j=w_k
+ \begin{cases}
+  1,& j=1,2,4,8,\\
+  -1,& j=3,6,\\
+  0,& j=5,7 .
+ \end{cases}
+\end{equation}
+This moment assertion is needed only up to degree eight. Invariance
+of the multisets under squaring, in contrast, is exact.
+
+For \(0<s\le10^{-2}\) define
+\begin{equation}\label{eq:F}
+ F(s,u)=\frac1H\Fsum\log\rho\big(M_{k,u}(s\xi)\big),
+ \qquad T_\sigma(s)=\bigotimes_{k,\ \xi\in Z_k}M_{k,\sigma}(s\xi).
+\end{equation}
+Here \(M_{k,u}\) is the word product at fixed \(k\), and all sums
+and tensor products count multiplicities. Each factor in a tensor
+product reads the \emph{same} word, so that
+\(\log\rho(T_u(s))=H F(s,u)\). This uses only the fact that the
+eigenvalues of a tensor product are the pairwise products of the
+eigenvalues of its factors, as one sees by triangularization. By
+Lemma~\ref{lem:fold} and the permutation \(\xi\mapsto\xi^2\),
+\begin{equation}\label{eq:foldF}
+ \boxed{F(s,\DD(v))=F(s^2,v)}\qquad (|v|\text{ even}).
+\end{equation}
+
+\section{Local expansions with a uniform bound}\label{sec:local}
+
+Take a nonempty cyclic word \(u\) of length \(L\), with indices
+understood modulo \(L\), and write \(x_i=u_i u_{i+1}\). For one
+factor at a time let \(t=z/P\) and consider the periodic equations
+\begin{equation}\label{eq:r}
+ r_i=1+\frac{t x_i r_{i+1}}{1-k t x_i r_{i+1}} .
+\end{equation}
+
+\begin{lemma}\label{lem:local}
+For \(|z|\le10^{-2}\) there is a unique solution of \eqref{eq:r}
+with all \(|r_i|\le2\). Its coordinates are holomorphic in the open
+disk and continuous on the closed disk. Set
+\begin{equation}\label{eq:local-log}
+ \ell_{k,i}(z,u)=\tfrac12\log P+\log(1-k t x_i r_{i+1}),
+\end{equation}
+taking both logarithms to vanish at zero. Then
+\[
+ \log\rho(M_{k,u}(z))=\Re\sum_{i=0}^{L-1}\ell_{k,i}(z,u).
+\]
+For \(j\ge1\), the coefficient \(\zm{j}\ell_{k,i}(z,u)\) is a
+rational number
+\(h_{k,j}(x_i,\ldots,x_{i+j-1})\) that depends only on the indicated
+\(j\) signs. Its absolute value is at most \(100^j\), independently
+of \(L\).
+\end{lemma}
+
+\begin{proof}
+We have \(|t|<0.011\). On the disk \(|r|\le2\) the denominator
+on the right of \eqref{eq:r} has modulus at least \(1-0.033\).
+Consequently the right side has modulus at most
+\(1+0.022/(1-0.033)<2\), and its derivative in \(r_{i+1}\) has
+modulus at most \(0.011/(1-0.033)^2<0.013\). The simultaneous
+iteration starting at \(r_i=1\) is thus a contraction in the maximum
+norm, uniformly over the disk and over all word lengths. Uniform
+convergence gives the asserted regularity.
+
+For the column vectors \(v_i=(1,u_i(a/p)r_i)^\top\), multiplication
+using \(b+k=1\) gives
+\[
+ M_{u_i}v_{i+1}=p(1-k t x_i r_{i+1})v_i .
+\]
+Periodicity supplies an eigenvalue equal to the product of these
+scalars. Each has modulus greater than \(0.9\), whereas the
+determinant of the product is \(z^L\). The other eigenvalue has
+modulus at most \((|z|/0.9)^L\), strictly smaller. Thus
+\eqref{eq:local-log} sums to an analytic logarithm of a dominant
+eigenvalue. Taking its real part, rather than treating the spectral
+radius as a holomorphic function, gives the formula.
+
+Each substitution in \eqref{eq:r} carries a factor \(t=O(z)\) on
+the dependence on the next coordinate. More precisely, replacing
+the argument by one congruent modulo \(z^m\) changes the right side
+by \(O(z^{m+1})\); this holds also for the second logarithm in
+\eqref{eq:local-log}. One may therefore replace \(r_{i+j}\) by \(1\)
+to compute the coefficient of degree \(j\), since \(r_{i+j}=1+O(z)\).
+This proves locality even when a window wraps around the word several
+times. The defining Taylor recursions have rational coefficients.
+Finally \(|P-1|<0.001\), \(|k t x_i r_{i+1}|\le0.033\), and
+\(|\log(1+w)|\le-\log(1-|w|)\) show that
+\(|\ell_{k,i}|<1\). The coefficient bound follows from Cauchy's
+estimate.
+\end{proof}
+
+For \(0<s<10^{-2}\) write
+\begin{equation}\label{eq:series}
+ F(s,u)=\sum_{j\ge1} f_j(u)s^j,\qquad
+ f_j(u)=\sum_{i=0}^{L-1}\psi_j(u_i,\ldots,u_{i+j}).
+\end{equation}
+Indeed \(\psi_j\) is the real part of the weighted sum of
+\(\xi^j h_{k,j}(x_i,\ldots,x_{i+j-1})\) over the factors in
+\eqref{eq:F}, divided by \(H\). In particular we have the uniform
+bound on individual windows
+\begin{equation}\label{eq:psibound}
+    |\psi_j|\le \frac{33180}{H}\,100^j=316\cdot100^j.
+\end{equation}
+Equation~\eqref{eq:series} also defines \(F(0,u)=0\) by continuity.
+
+\section{A finite certificate through degree eight}\label{sec:cert}
+
+Define
+\[
+ W_j(x_1,\ldots,x_j)=\sum_k w_k\,h_{k,j}(x_1,\ldots,x_j).
+\]
+By \eqref{eq:moments} the first eight local coefficient functions
+in \eqref{eq:series}, written in bond signs \(x_i\), are respectively
+\begin{equation}\label{eq:8list}
+ W_1,\ W_2,\ -W_3,\ W_4,\ 0,\ -W_6,\ 0,\ W_8 .
+\end{equation}
+We will use the following defect bits and cyclic counts:
+\begin{align}
+ d_i&=\ind_{\{u_i=u_{i+2}\}}=\tfrac12(1+x_i x_{i+1}),
+ & N_\ell&=\sum_i d_i d_{i+\ell}\qquad(\ell=1,3,5),\label{eq:defects}\\
+ N_0&=\#\{i:d_i\cdots d_{i+5}=\bstr{000000}\},
+ &N_a&=\#\{i:d_i\cdots d_{i+5}=\bstr{101010}\}.\notag
+\end{align}
+In particular \(N_0\) is a count of six zero bits, not a lag-zero
+correlation. All counts are with overlaps, and a window may be longer
+than the word. Let
+\begin{equation}\label{eq:budget}
+ B_*(u)=N_1+N_3+N_5+N_0+N_a.
+\end{equation}
+
+\begin{proposition}[Coefficient bounds]\label{prop:coeff}
+For every cyclic word,
+\begin{align}
+ f_1=f_2=f_3=f_5=f_7&=0,\qquad f_4=-4N_1,\label{eq:low}\\
+ f_6&\le -4N_3+10^5N_1,\label{eq:six}\\
+ f_8&\le -(N_5+N_0+N_a)+10^5(N_1+N_3).\label{eq:eight}
+\end{align}
+\end{proposition}
+
+For even \(j\), simultaneous sign reversal of all arguments leaves
+\(W_j\) invariant. In fact \(P\) is even in \(z\), and changing
+\(z\) to \(-z\) changes \(t\) to \(-t\), which is equivalent to
+negating all the \(x\)'s. Hence a \((j-1)\)-bit string
+\(d=d_0\cdots d_{j-2}\) determines the value
+\[
+ E_j(d)=W_j(x_1,\ldots,x_j),\qquad
+ x_1=1,\qquad x_{i+2}=(2d_i-1)x_{i+1}\quad(0\le i\le j-2).
+\]
+A \emph{conflict at distance \(\ell\)} inside a window means that two
+bits of that window, \(\ell\) positions apart, are both one. This
+test does not wrap around the ends of the window itself.
+
+For functions \(g_j\) on strings of length \(j-2\), write
+\[
+  \Delta g_j(d)=g_j(d_1\cdots d_{j-2})-g_j(d_0\cdots d_{j-3}).
+\]
+The point of these differences is that they sum to zero over the
+windows of a cyclic word. Table~\ref{tab:g} specifies the three
+functions used below.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Potentials multiplied by eight. Entries not shown are zero.}
+\label{tab:g}
+\begin{tabular}{@{}cr@{\qquad}cr@{\qquad}cr@{\qquad}cr@{}}
+\toprule
+\(d\)&\(8g_4\)&\(d\)&\(8g_6\)&\(d\)&\(8g_8\)&\(d\)&\(8g_8\)\\
+\midrule
+\texttt{00}&0&\texttt{0000}&8&\texttt{000000}&8&\texttt{010001}&22\\
+\texttt{01}&0&\texttt{0001}&8&\texttt{000001}&8&\texttt{010100}&30\\
+\texttt{10}&8&\texttt{0010}&0&\texttt{000010}&0&\texttt{010101}&30\\
+\texttt{11}&8&\texttt{0100}&0&\texttt{000100}&0&\texttt{100000}&169\\
+&&\texttt{0101}&0&\texttt{000101}&0&\texttt{100001}&169\\
+&&\texttt{1000}&34&\texttt{001000}&30&\texttt{100010}&161\\
+&&\texttt{1001}&34&\texttt{001010}&22&\texttt{101000}&291\\
+&&\texttt{1010}&42&\texttt{010000}&22&\texttt{101010}&299\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Window identities]\label{lem:windows}
+We have \(W_1=W_2=0\) and \(W_3=(x_1-x_2)/2\).
+For a window of length \(j-1\), the entries of Table~\ref{tab:g}
+give the following:
+\begin{align}
+ E_4(d)&=\Delta g_4(d)-4d_0d_1
+   &&\text{on every three-bit window},\label{eq:w4}\\
+ E_6(d)&=\Delta g_6(d)+4d_0d_3
+   &&\text{if there is no distance-one conflict}.\label{eq:w6}
+\end{align}
+On seven-bit windows with no conflict at distance one or three,
+\begin{equation}\label{eq:w8}
+ E_8(d)\le\Delta g_8(d)-d_0d_5
+     -\ind_{\{d_0\cdots d_5\in\{\bstr{000000},\bstr{101010}\}\}} .
+\end{equation}
+Over \emph{all} windows, including those excluded by the conditions,
+the maxima of \(|E_4|,|E_6|,|E_8|\) are \(4,148,3546\), respectively.
+\end{lemma}
+
+\begin{proof}
+We give a finite rational calculation, including the intermediate
+values on every window where a comparison is needed. Work in
+\(\Q[z]/(z^9)\). For each \(k\), initialize \(P_0=1\) and set
+\begin{equation}\label{eq:iterp}
+ P_{r+1}=1+cz^2-b^2z^2/P_r\quad(0\le r<5),\qquad
+ P=P_5,\qquad t=z/P .
+\end{equation}
+This recovers \eqref{eq:factor} in the truncated ring, since each
+iteration increases the order of agreement by at least two. For sign
+strings set \(R(\varnothing)=1\), and, in increasing order of length,
+for \(x=\eps y\) with first sign \(\eps\) put
+\begin{equation}\label{eq:rec}
+ h=t\eps R(y),\qquad R(x)=1+\frac{h}{1-kh},\qquad
+ h_{k,|x|}(x)=\zm{|x|}\big(\tfrac12\log P+\log(1-kh)\big).
+\end{equation}
+Lemma~\ref{lem:local} justifies the terminal value \(1\). For
+\(U=\sum U_i z^i\) with \(U_0=1\), the coefficients of
+\(V=\log U\) used here are
+\begin{equation}\label{eq:log}
+ V_0=0,\qquad
+ V_i=U_i-\sum_{r=1}^{i-1}\frac{r}{i}V_r U_{i-r}.
+\end{equation}
+This follows from \(UV'=U'\).
+
+For degrees one to three, evaluating \eqref{eq:rec} on the
+\(2+4+8\) sign strings and combining with weights \(4,-5,2\)
+gives zero in degrees one and two; in degree three the values in the
+order \texttt{+++, ++-, +-+, +--, -++, -+-, --+, ---} are
+\(0,0,1,1,-1,-1,0,0\). For each \(j=4,6,8\), enumerate the bit
+strings of length \(j-1\) in lexicographic order, reconstruct the
+sign string starting with \(x_1=1\), and compute \(E_j\) using
+\eqref{eq:rec}. Take the maximum absolute value before filtering out
+conflicts. The results are
+\[
+ \begin{array}{c|rrr}
+ j & \text{all windows} & \text{retained windows} & \max|E_j|\\ \hline
+ 4 &   8 &  8 & 4\\
+ 6 &  32 & 13 & 148\\
+ 8 & 128 & 25 & 3546
+ \end{array}
+\]
+where retention means that the conditions in
+\eqref{eq:w4}--\eqref{eq:w8} hold. The lists of \(8E_j\) on
+the retained windows, still in lexicographic order, are
+\begin{align*}
+ j=4:\quad &0,0,8,8,-8,-8,-32,-32;\\
+ j=6:\quad &0,0,-8,0,0,34,34,42,-26,-26,-2,-42,-42;\\
+ j=8:\quad &-16,-16,-8,0,0,30,22,-8,-8,8,8,147,147,\\
+           &139,261,269,-161,-161,-185,-161,-161,-269,-269,-301,-301.
+\end{align*}
+Subtracting from the corresponding right sides in
+\eqref{eq:w4}--\eqref{eq:w8}, also multiplied by eight, gives zero
+except in degree eight. There the nonzero differences are \(8\)
+on \(\bstr{0000000},\allowbreak\bstr{0000001},\allowbreak\bstr{1000010}\), and \(24\)
+on \(\bstr{1010100},\bstr{1010101}\). For example, on
+\(\bstr{1010100}\) the scaled right side is
+\(30-299-8=-277\), while the scaled left side is \(-301\).
+This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:coeff}]
+The degree-three term is a cyclic difference, and the other zero
+coefficients follow from \eqref{eq:8list} and Lemma~\ref{lem:windows}.
+Summing \eqref{eq:w4} gives \(f_4=-4N_1\).
+
+A given distance-one conflict can spoil at most four five-bit windows:
+there are four possible offsets of its first bit. This bound counts
+occurrences, and so is valid for short cyclic words as well. On an
+excluded window the absolute discrepancy in \eqref{eq:w6} is at most
+\(148+2(42/8)+4<163\). Since \(f_6\) uses \emph{minus} \(E_6\),
+cyclic summation yields \(f_6\le-4N_3+4\cdot163N_1\).
+Similarly there are at most \(6N_1+4N_3\) excluded seven-bit windows.
+On each, the excess of \(E_8\) over the right side of
+\eqref{eq:w8} is at most \(3546+2(299/8)+2<3700\). Summing and
+rounding the two error bounds upwards proves
+\eqref{eq:six} and \eqref{eq:eight}.
+\end{proof}
+
+\section{Cutting words and controlling the remainder}\label{sec:cuts}
+
+A word of the form \(\DD(v)\) has an alternating sequence of fixed
+signs in one parity class, while its other parity class carries the
+letters of \(v\). The bits \(d_i\) detect where this alternation
+fails. We first locate the changes of parity, then estimate how much
+they cost in \eqref{eq:series}.
+
+\begin{lemma}[Cutting]\label{lem:cuts}
+If \(B_*(u)=0\), a cyclic shift of \(u\) is \(\DD(v)\) for a
+nonempty even word \(v\). If \(B_*(u)>0\), one can retain disjoint
+nonempty consecutive pieces \(u_j=\DD(v_j)\) of the cyclic word,
+possibly none, such that
+\begin{equation}\label{eq:cuts}
+ \#\{\text{pieces}\}\le B_*(u),\qquad
+ |u|-\sum_j |u_j|\le8B_*(u),\qquad
+ \sum_j N_1(v_j)\le5B_*(u).
+\end{equation}
+The last count treats each \(v_j\) as its own cyclic word.
+\end{lemma}
+
+\begin{proof}
+Abbreviate \(B_*(u)\) to \(B_*\). If no bit \(d_i\) is one,
+then \(N_0=|u|\) and we discard the entire word. Otherwise list the
+positions of the ones in cyclic order, measuring each gap as the
+forward distance from one position to the next. For a single one the
+gap is \(|u|\).
+
+A gap of length \(1,3\) or \(5\) contributes to \(N_1,N_3\) or
+\(N_5\), respectively, at its initial position. An odd gap of length
+at least seven contains a run of at least six zeros, contributing
+to \(N_0\). These charges are distinct for different gaps. Hence
+there are at most \(B_*\) odd gaps.
+
+If there are no odd gaps, the word has even length and all ones have
+the same parity. In the other parity class \(u_{i+2}=-u_i\) at every
+step. Returning to the starting sign therefore takes an even number
+of steps of length two, so \(4\mid |u|\). Starting at a plus sign
+in this class gives precisely a word \(\DD(v)\). This proves the
+assertion when \(B_*=0\), and if \(B_*>0\) we may retain the entire
+word as one piece in this case.
+
+\pagebreak[3]
+Otherwise cut immediately before the terminal one of each odd gap,
+using the same indices in \(u\) and \(d\). Each resulting interval
+contains ones of only one parity, counted from its left endpoint.
+Signs in the opposite parity class alternate wherever two consecutive
+members of that class lie in the interval. In an interval with at least
+four letters, the first four therefore include a plus in that class.
+Discard at most three initial letters to start there, and then at most
+three final letters to make the length a multiple of four. Discard
+shorter intervals outright and ignore empty remainders. Every surviving
+piece is \(\DD(v_j)\). There were at most \(B_*\) intervals, so the
+first two bounds of \eqref{eq:cuts} follow.
+
+For the last bound, a contribution to \(N_1(v_j)\) is a block
+\(\alpha\beta\alpha\beta\) of four consecutive letters of \(v_j\).
+Exclude at most the last four possible starting positions of each
+\(v_j\), so the block and one further coarse letter fit without
+wrapping. In \(u_j\) the four letters occupy positions
+\(i,i+2,i+4,i+6\). Positions \(i+1,i+3,i+5,i+7\) carry alternating
+fixed signs, including the sign after the last of the four letters.
+For some \(\tau\in\sg\), the relevant letters and bits are
+\[
+ \begin{array}{c|cccccccc}
+ \text{offset from }i&0&1&2&3&4&5&6&7\\ \hline
+ u&\alpha&\tau&\beta&-\tau&\alpha&\tau&\beta&-\tau\\
+ d&\ind_{\{\alpha=\beta\}}&0&\ind_{\{\alpha=\beta\}}&0&
+        \ind_{\{\alpha=\beta\}}&0&&
+ \end{array}
+\]
+Thus the original six-bit window \(d_i\cdots d_{i+5}\) is
+\(\bstr{101010}\) if \(\alpha=\beta\), and \(\bstr{000000}\)
+otherwise. Distinct retained starts give distinct original positions,
+so \(\sum_j N_1(v_j)\le N_a+N_0+4B_*\le5B_*\).
+\end{proof}
+
+Define the Taylor remainder
+\[
+ R_m(s,u)=F(s,u)-\sum_{i=1}^{m}f_i(u)s^i .
+\]
+The following estimate compares two different scales. Its right side
+does not grow with the lengths of the retained pieces.
+
+\begin{lemma}[Remainder per cut]\label{lem:remainder}
+For \(B_*(u)>0\), choose pieces as in Lemma~\ref{lem:cuts}. Then,
+for \(0<s\le10^{-4}\),
+\begin{equation}\label{eq:remainder}
+ \left|R_8(s,u)-\sum_j R_4(s^2,v_j)\right|
+        \le 10^{24} B_*(u)s^9 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Compare the coefficient \(f_n(u)\) with \(\sum_j f_n(u_j)\),
+reading each retained piece cyclically. By \eqref{eq:series}, a start
+that is retained and has at least \(n\) further letters in the same
+piece contributes exactly the same term on both sides. At most
+\(8B_*\) starts are discarded. At most \(n\) starts per piece are
+retained but can have a changed window, in which case we bound both
+the old and the new term. These bounds remain valid for a piece
+shorter than \(n+1\). By \eqref{eq:psibound},
+\begin{equation}\label{eq:perdegree}
+ \left|f_n(u)-\sum_j f_n(u_j)\right|
+   \le 316(8+2n)100^n B_* .
+\end{equation}
+For \(q_0=100s\le0.01\) the sum of the scalar bounds for \(n\ge9\),
+after multiplication by \(s^n\), is
+\[
+ 316\,q_0^9
+ \left(\frac{26}{1-q_0}+\frac{2q_0}{(1-q_0)^2}\right)
+ <10^{24}s^9 .
+\]
+Finally \eqref{eq:foldF} holds as a power series at zero by
+\eqref{eq:series}. Its odd coefficients vanish for a folded word and
+its degree-\(2n\) coefficient is the degree-\(n\) coefficient of
+the shorter word. Hence \(R_8(s,u_j)=R_4(s^2,v_j)\), proving
+\eqref{eq:remainder}.
+\end{proof}
+
+\section{Strict bounds for all finite words}\label{sec:strict}
+
+The induction needs more than strict negativity. The fourth-order term
+in the shorter words has already been counted through order eight in
+the original one, so it must be subtracted before the remainder can be
+estimated.
+
+\begin{proposition}\label{prop:strict}
+For every nonempty cyclic word \(u\) and every \(0<s\le10^{-40}\),
+\begin{equation}\label{eq:strict}
+   F(s,u)<0,\qquad F(s,u)\le(-4+s)s^4 N_1(u).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We prove both assertions by induction on length, simultaneously for
+the stated range of \(s\). If \(B_*(u)=0\), then \(N_1(u)=0\).
+By Lemma~\ref{lem:cuts} and \eqref{eq:foldF}, \(F(s,u)=F(s^2,v)\)
+for a word of half the length. Strict negativity for this shorter
+word gives both claims.
+
+Suppose \(B_*(u)>0\). Choose pieces \(\DD(v_j)\) as in
+Lemma~\ref{lem:cuts}. Each \(v_j\) is shorter than \(u\), so the
+inductive bound at \(s^2\), together with \eqref{eq:low}, gives
+\[
+ R_4(s^2,v_j)=F(s^2,v_j)+4s^8 N_1(v_j)
+       \le s^{10}N_1(v_j).
+\]
+For an empty family the sum of these bounds is zero. In particular
+this argument requires no inductive assertion at length one, where
+there can be no nonempty retained piece.
+
+Combining Proposition~\ref{prop:coeff}, \eqref{eq:cuts} and
+\eqref{eq:remainder} yields
+\begin{align*}
+ F(s,u)\le{}&
+   -4s^4N_1-4s^6N_3-s^8(N_5+N_0+N_a)\\
+   &+10^5\big(s^6N_1+s^8(N_1+N_3)\big)
+    +(10^{24}s^9+5s^{10})B_* .
+\end{align*}
+Here \(10^{24}s^9+5s^{10}<\tfrac12s^8\). Also
+\(10^5(s^6+s^8)+\tfrac12s^8<s^5\) and
+\((10^5+\tfrac12)s^8<s^6\) on our parameter interval. We obtain
+\[
+ F(s,u)\le(-4+s)s^4N_1-3s^6N_3
+              -\tfrac12s^8(N_5+N_0+N_a).
+\]
+At least one count is positive because \(B_*(u)>0\). This proves
+\eqref{eq:strict}, including the initial case.
+\end{proof}
+
+For the matching lower estimate let \(u_m=\DD^m(++)\), with
+\(\DD^0\) the identity. For a fixed \(s\) in the preceding range,
+\begin{equation}\label{eq:approach}
+ |u_m|=2^{m+1},\qquad
+ F(s,u_m)=F(s^{2^m},++)\longrightarrow0.
+\end{equation}
+The limit on the right uses continuity at zero for a \emph{fixed}
+two-letter word. Thus long products can have spectral radius close to
+one even before taking roots of order equal to the word length.
+
+\section{A strictly positive rational realization}\label{sec:descent}
+
+The entries in \eqref{eq:factor} contain radicals, and the matrices in
+\eqref{eq:F} are complex. We remove the radicals before descending to
+\(\Q\). It is important that both changes of coordinates work for the
+two letters at once and that the final basis is independent of the
+small parameter.
+
+\subsection{Removing radicals by symmetric squares}
+
+Write \(s=\lambda^2\) and \(z=\lambda^2\xi\), with
+\(0<\lambda\le10^{-20}\). On the three-dimensional complex space
+of symmetric two-by-two matrices consider the map
+\[
+      Y\longmapsto M_\sigma(z)Y M_\sigma(z)^\top .
+\]
+Products of these maps act by the corresponding word products.
+If a two-by-two matrix has eigenvalues \(\alpha,\beta\), the three
+eigenvalues of its action are \(\alpha^2,\alpha\beta,\beta^2\), by
+triangularizing the matrix and using the induced basis. Thus the
+spectral radius of every word is squared.
+
+Let \(m=(p+q)/2\), \(n=(p-q)/2\). For each factor use the basis
+\begin{equation}\label{eq:basis}
+ I,\qquad mn\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad
+ \frac{an}{\lambda}\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\end{equation}
+These vectors form a basis: \(a\ne0\), and the bounds on \(p,q\)
+imply \(p\ne\pm q\). This basis depends on \(k,\xi,\lambda\), but
+not on \(\sigma\). Multiplying out the images of the three basis
+vectors gives the matrix
+\begin{equation}\label{eq:U}
+ U_{k,\xi,\sigma}(\lambda)=
+ \begin{pmatrix}
+ m^2+n^2+a^2& 2m^2n^2&-2\sigma a^2n^2/\lambda\\
+ 2&m^2+n^2-a^2&-2\sigma a^2/\lambda\\
+ 2\sigma\lambda&2\sigma m^2\lambda&pq-a^2
+ \end{pmatrix}.
+\end{equation}
+The identities
+\[
+  m^2=\frac{X+2bz}{4},\qquad n^2=\frac{X-2bz}{4},\qquad
+  pq=bz,\qquad a^2=kz
+\]
+show that \eqref{eq:U} has entries in \(\Q(\xi)[\lambda]\):
+the apparent denominator \(\lambda\) divides \(a^2=k\lambda^2\xi\).
+In particular, although the basis \eqref{eq:basis} was used only for
+positive \(\lambda\), we may evaluate the polynomial matrix at zero.
+For every label and either sign the result is the same:
+\begin{equation}\label{eq:Uzero}
+ U_0=\begin{pmatrix}1/2&1/8&0\\2&1/2&0\\0&0&0\end{pmatrix},
+ \qquad U_0^2=U_0,\qquad \operatorname{rank}U_0=1 .
+\end{equation}
+
+\subsection{A simultaneous rational form}
+
+Let \(\II\) be the set of the \(33180\) labelled copies of \((k,\xi)\)
+in \eqref{eq:F}. We distinguish identical roots by retaining their
+source summand in \eqref{eq:filter}, the copy number in its absolute
+multiplicity and, for a replacement, the two root labels before
+multiplication. Thus \(G=\Gal(K/\Q)\), where
+\(K=\Q(\zeta_{1155})\), acts on \(\II\) by conjugating the root
+labels and leaving the summand, \(k\) and copy number unchanged.
+Define
+\begin{equation}\label{eq:V}
+ V_\sigma(\lambda)=
+       \bigotimes_{(k,\xi)\in\II}U_{k,\xi,\sigma}(\lambda).
+\end{equation}
+Its order is \(D_0=3^{33180}\). By the symmetric-square calculation,
+for every nonempty \(u\) and \(0<\lambda\le10^{-20}\),
+\begin{equation}\label{eq:spec}
+ \log\rho(V_u(\lambda))=2H F(\lambda^2,u).
+\end{equation}
+
+\begin{lemma}\label{lem:desc}
+There is an invertible matrix \(S\) over \(K\), independent of
+\(\lambda\) and of \(\sigma\), such that
+\(Q_\sigma(\lambda)=S^{-1}V_\sigma(\lambda)S\) has entries in
+\(\Q[\lambda]\). Both \(Q_\sigma(0)\) are the same rank-one
+idempotent.
+\end{lemma}
+
+\begin{proof}
+Index the standard tensor basis by functions
+\(f:\II\to\{1,2,3\}\). Give \(K^{D_0}\) the semilinear action
+\[
+    g(c e_f)=g(c)e_{gf},\qquad
+    (gf)(i)=f(g^{-1}i),\qquad g\in G .
+\]
+Extend this action to polynomials by fixing \(\lambda\). Since
+\(g(U_{k,\xi,\sigma})=U_{k,g\xi,\sigma}\) coefficientwise by
+\eqref{eq:U}, the action commutes with both maps in \eqref{eq:V}.
+
+For each orbit of the functions \(f\), fix a representative and let
+\(D\le G\) be its stabilizer. Choose a \(\Q\)-basis
+\(\beta_1,\ldots,\beta_{[G:D]}\) of the fixed field \(K^D\), and form
+the vectors
+\begin{equation}\label{eq:orbitbasis}
+ b_{f,j}=\sum_{gD\in G/D}g(\beta_j)e_{gf}.
+\end{equation}
+Each term is independent of the choice of coset representative, and
+each vector is fixed by the semilinear action. On this orbit their
+coordinate matrix is the embedding matrix
+\((g(\beta_j))_{gD,j}\). The restrictions of the coset representatives
+to \(K^D\) are the distinct embeddings of \(K^D\) into \(K\).
+The matrix is nonsingular: its determinant squared is the discriminant
+of a basis of the separable extension \(K^D/\Q\).
+
+Taking all orbits yields a \(K\)-basis of \(K^{D_0}\); let \(S\)
+have these basis vectors as columns. As each \(V_\sigma\) commutes
+with the action, the coefficients of every image of a basis vector
+in this basis are fixed by \(G\). They lie in \(\Q[\lambda]\).
+Finally \eqref{eq:Uzero} shows that \(V_\sigma(0)\) is the tensor
+product of \(33180\) copies of \(U_0\), and therefore the same rank-one
+idempotent for either \(\sigma\). Similarity gives the claim.
+\end{proof}
+
+This is a change of basis in the original tensor space, not a direct
+sum over field embeddings. In particular \eqref{eq:spec} remains
+an equality for every word.
+
+\subsection{Positivity and the joint spectral radius}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Every rational rank-one idempotent is similar over \(\Q\) to every
+other one of the same order: use bases of its image and kernel.
+Consequently there is a fixed invertible rational matrix \(R\) such
+that the two polynomial matrices
+\[
+   A_\sigma(\lambda)=R^{-1}Q_\sigma(\lambda)R
+   \quad\text{satisfy}\quad
+   A_\sigma(0)=D_0^{-1}\ind\ind^\top ,
+\]
+where \(\ind\) is the all-ones column of length \(D_0\).
+Since there are finitely many entries and all are strictly positive
+at zero, both matrices are strictly positive for all sufficiently
+small positive \(\lambda\). Fix any rational such \(\lambda\) with
+\(\lambda\le10^{-20}\) and write \(A_\sigma=A_\sigma(\lambda)\).
+This choice can be made by testing \(\lambda=10^{-j}\) for
+\(j=20,21,\ldots\) in order, using exact rational comparisons.
+The dimension makes expansion impractical, but no bound on the time
+needed to expand the pair is required.
+
+By \eqref{eq:spec} and Proposition~\ref{prop:strict}, every nonempty
+word has \(\rho(A_u)<1\). By \eqref{eq:approach} the products for
+\(u_m=\DD^m(++)\) satisfy
+\[
+    \rho(A_{u_m})=\exp\!\left(2H F(\lambda^{2^{m+1}},++)\right)
+        \longrightarrow 1 .
+\]
+Since the norm dominates the spectral radius, taking
+\(2^{m+1}\)-st roots along this subsequence gives \(\HH\ge1\).
+
+For completeness we prove the reverse inequality directly, without
+needing the generalized spectral radius formula of Berger and Wang
+\cite{BW}. Define
+\[
+ C_0=\max_{\sigma,i,j,h}\frac{(A_\sigma)_{ih}}{(A_\sigma)_{jh}}<\infty .
+\]
+The row sums of a nonempty product are the entries of \(A_\sigma y\),
+where \(A_\sigma\) is its leftmost factor and \(y\) is the remaining
+product applied to \(\ind\), or \(\ind\) itself. The largest row
+sum is at most \(C_0\) times the smallest. If \(m_u\) is the smallest,
+then \(A_u\ind\ge m_u\ind\) entrywise. Iterating and taking roots
+gives \(\rho(A_u)\ge m_u\). It follows that
+\[
+   \|A_u\|_\infty\le C_0\,m_u\le C_0\,\rho(A_u)<C_0 .
+\]
+Taking the maximum at each length and then length roots gives
+\(\HH\le1\). This proves \eqref{eq:main}.
+\end{proof}
+
+\clearpage
+\appendix
+\section{An alternative check of the local coefficients}\label{app:check}
+
+The finite certificate can also be evaluated directly from matrix
+products, without iterating the fractional transformation
+\eqref{eq:r}. This gives a check on both the order of multiplication
+and the endpoint convention in \eqref{eq:rec}. For \(z\ne0\), put
+\(E=\diag(1,a/p)\). Then
+\[
+ L_\sigma=p^{-1}E^{-1}M_\sigma E
+       =\begin{pmatrix}1&-\sigma kt\\ \sigma&bt\end{pmatrix}.
+\]
+This expression has a regular value at \(z=0\). For a finite sign
+word \(v\), write \(\eta(v)=(L_v)_{11}\), whose constant term is one.
+Given \(x_1,\ldots,x_j\), choose \(u_0=1\) and \(u_i=u_{i-1}x_i\).
+Then
+\begin{equation}\label{eq:alternative}
+ h_{k,j}(x_1,\ldots,x_j)=\zm{j}
+ \left(\tfrac12\log P+\log \eta(u_0\cdots u_j)
+                    -\log \eta(u_1\cdots u_j)\right).
+\end{equation}
+Indeed \(L_{u_j}(1,0)^\top=(1,u_j)^\top\), which corresponds to
+the terminal value \(r_j=1\). Multiplication from right to left
+gives the projective coordinates \(u_i r_i\) and multiplies the first
+coordinate by \(1-kt x_{i+1} r_{i+1}\) at position \(i\), with
+indices here starting at zero for letters and one for bond signs.
+The ratio of the two first coordinates in \eqref{eq:alternative}
+retains just the factor at \(i=0\). Lemma~\ref{lem:local} proves the
+formula.
+
+For a direct exact check through degree eight, one may expand the
+square root in \eqref{eq:factor} by the binomial series, use the
+matrices \(L_\sigma\) in \(\Q[z]/(z^9)\), and compute the logarithms
+by \(\log(1+q)=\sum_{r=1}^8(-1)^{r+1}q^r/r\) for \(q(0)=0\).
+There are \(\sum_{j=1}^8 2^{j+1}=1020\) sign words per \(k\)
+if both choices of initial sign are used. This check concerns local
+coefficients only. The passage from bounded windows to all word
+lengths is the content of Lemmas~\ref{lem:cuts}
+and~\ref{lem:remainder} and Proposition~\ref{prop:strict}.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0.35em}
+\bibitem{BW}
+M.~A. Berger and Y.~Wang,
+\hrefdoi{10.1016/0024-3795(92)90267-E}{Bounded semigroups of matrices},
+\emph{Linear Algebra Appl.} \textbf{166} (1992), 21--27.
+
+\bibitem{BM}
+T.~Bousch and J.~Mairesse,
+\hrefdoi{10.1090/S0894-0347-01-00378-2}{Asymptotic height optimization
+for topical IFS, Tetris heaps, and the finiteness conjecture},
+\emph{J. Amer. Math. Soc.} \textbf{15} (2002), 77--111.
+
+\bibitem{HMST}
+K.~G. Hare, I.~D. Morris, N.~Sidorov and J.~Theys,
+\hrefdoi{10.1016/j.aim.2010.12.012}{An explicit counterexample to the
+Lagarias--Wang finiteness conjecture},
+\emph{Adv. Math.} \textbf{226} (2011), 4667--4701.
+\href{https://arxiv.org/abs/1006.2117}{arXiv:1006.2117}.
+
+\bibitem{JB}
+R.~M. Jungers and V.~D. Blondel,
+\hrefdoi{10.1016/j.laa.2007.07.007}{On the finiteness property for
+rational matrices},
+\emph{Linear Algebra Appl.} \textbf{428} (2008), 2283--2295.
+\href{https://arxiv.org/abs/math/0702489}{arXiv:math/0702489}.
+
+\bibitem{LW}
+J.~C. Lagarias and Y.~Wang,
+\hrefdoi{10.1016/0024-3795(93)00052-2}{The finiteness conjecture for
+the generalized spectral radius of a set of matrices},
+\emph{Linear Algebra Appl.} \textbf{214} (1995), 17--42.
+
+\bibitem{RS}
+G.-C. Rota and G.~Strang,
+\hrefdoi{10.1016/S1385-7258(60)50046-1}{A note on the joint spectral
+radius}, \emph{Nederl. Akad. Wetensch. Proc. Ser. A} \textbf{63}
+\(=\) \emph{Indag. Math.} \textbf{22} (1960), 379--381.
+\end{thebibliography}
+\end{document}
