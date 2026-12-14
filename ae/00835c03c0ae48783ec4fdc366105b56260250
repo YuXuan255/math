@@ -1,0 +1,19 @@
+.gitignore
+  s_b0b98b23c2806c::t_52efb56fe3087d 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ae00835c03c0ae48783ec4fdc366105b56260250",
+  "prompts": {},
+  "sessions": {
+    "s_b0b98b23c2806c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27356-4fa2-77e1-b1a7-fa4d6c01b5b0",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Yuxuan Du <duyuxuan@ruc.edu.cn>"
+    }
+  }
+}
